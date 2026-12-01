@@ -318,6 +318,18 @@ describe("DiseaseMultiSelect", () => {
     expect(toggle).toHaveAttribute("aria-expanded", "false");
   });
 
+  it("selects a disease when its label text is clicked, and stays open", async () => {
+    const user = userEvent.setup();
+    render(<MultiSelectHarness />);
+    const toggle = screen.getByRole("button", { name: /Diseases/ });
+    await user.click(toggle);
+
+    await user.click(screen.getByText("Dengue fever"));
+
+    expect(screen.getByLabelText("Dengue fever")).toBeChecked();
+    expect(toggle).toHaveAttribute("aria-expanded", "true");
+  });
+
   it("closes when the button is clicked again", async () => {
     const user = userEvent.setup();
     render(<MultiSelectHarness />);

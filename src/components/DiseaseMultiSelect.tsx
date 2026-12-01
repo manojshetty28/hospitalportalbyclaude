@@ -1,6 +1,6 @@
 "use client";
 
-import { type FocusEvent, type KeyboardEvent, useId, useState } from "react";
+import { type KeyboardEvent, useEffect, useId, useRef, useState } from "react";
 import { Icon } from "@/components/Icon";
 
 export type DiseaseOption = {
@@ -34,7 +34,29 @@ export function DiseaseMultiSelect({
   const [isOpen, setIsOpen] = useState(false);
   const buttonId = useId();
   const listId = useId();
+  const containerRef = useRef<HTMLDivElement>(null);
+  const buttonRef = useRef<HTMLButtonElement>(null);
   const isLimitReached = selectedIds.length >= maxSelected;
+
+  // While the list is open, a click or a focus move anywhere outside closes it.
+  // Clicks inside, including on a disease's label text, leave it open.
+  useEffect(() => {
+    if (!isOpen) {
+      return;
+    }
+    function handleOutside(event: Event) {
+      const container = containerRef.current as HTMLDivElement;
+      if (!container.contains(event.target as Node)) {
+        setIsOpen(false);
+      }
+    }
+    document.addEventListener("pointerdown", handleOutside);
+    document.addEventListener("focusin", handleOutside);
+    return () => {
+      document.removeEventListener("pointerdown", handleOutside);
+      document.removeEventListener("focusin", handleOutside);
+    };
+  }, [isOpen]);
 
   function handleToggle(diseaseId: number) {
     onChange(
@@ -44,23 +66,18 @@ export function DiseaseMultiSelect({
     );
   }
 
-  function handleBlur(event: FocusEvent<HTMLDivElement>) {
-    if (!event.currentTarget.contains(event.relatedTarget)) {
-      setIsOpen(false);
-    }
-  }
-
-  function handleKeyDown(event: KeyboardEvent<HTMLDivElement>) {
+  // Used by the button and every checkbox: Escape closes the list.
+  function handleKeyDown(event: KeyboardEvent<HTMLElement>) {
     if (event.key === "Escape" && isOpen) {
       setIsOpen(false);
-      // The toggle button is always the first child.
-      (event.currentTarget.firstElementChild as HTMLButtonElement).focus();
+      (buttonRef.current as HTMLButtonElement).focus();
     }
   }
 
   return (
-    <div className="relative" onBlur={handleBlur} onKeyDown={handleKeyDown}>
+    <div ref={containerRef} className="relative">
       <button
+        ref={buttonRef}
         type="button"
         id={buttonId}
         aria-expanded={isOpen}
@@ -68,6 +85,7 @@ export function DiseaseMultiSelect({
         aria-labelledby={`${labelId} ${buttonId}`}
         aria-describedby={describedBy}
         onClick={() => setIsOpen(!isOpen)}
+        onKeyDown={handleKeyDown}
         className={`flex items-center justify-between text-left ${className} ${isInvalid ? "border-danger" : ""}`}
       >
         {selectedIds.length === 0
@@ -97,6 +115,7 @@ export function DiseaseMultiSelect({
                   checked={isSelected}
                   disabled={isDisabled}
                   onChange={() => handleToggle(disease.diseaseId)}
+                  onKeyDown={handleKeyDown}
                   className="size-[18px] accent-brand-steel"
                 />
                 {disease.diseaseName}

@@ -81,15 +81,22 @@ test.describe("Add Patient page", () => {
     await openAddPatientPage(page);
     await page.getByRole("button", { name: /Diseases/ }).click();
 
-    await page.getByLabel("Dengue fever").check();
+    // Clicking the disease name, not only the checkbox, selects it.
+    const diseaseList = page.getByRole("group", { name: "Diseases" });
+    await diseaseList.getByText("Dengue fever").click();
+    await expect(page.getByLabel("Dengue fever")).toBeChecked();
     await expect(page.getByLabel("Pneumonia")).toBeEnabled();
-    await page.getByLabel("Typhoid").check();
+    await diseaseList.getByText("Typhoid").click();
 
     await expect(
       page.getByRole("button", { name: "Diseases 2 selected" }),
     ).toBeVisible();
     await expect(page.getByLabel("Appendicitis")).toBeDisabled();
     await expect(page.getByLabel("Pneumonia")).toBeDisabled();
+
+    // A click outside closes the list.
+    await page.getByRole("heading", { name: "Add new Patient" }).click();
+    await expect(page.getByLabel("Appendicitis")).toBeHidden();
   });
 
   test("Back returns to the in-patients page without saving", async ({
