@@ -6,6 +6,9 @@ import ErrorPage from "@/app/error";
 import RootLayout, { metadata as rootMetadata } from "@/app/layout";
 import NotFoundPage from "@/app/not-found";
 import HomePage from "@/app/page";
+import AddPatientPage, {
+  metadata as addPatientMetadata,
+} from "@/app/patients/new/page";
 import InpatientsPage, {
   metadata as inpatientsMetadata,
 } from "@/app/patients/page";
@@ -15,6 +18,9 @@ vi.mock("next/font/google", () => ({
 }));
 vi.mock("@/components/HomeContent", () => ({
   HomeContent: () => <p>home content</p>,
+}));
+vi.mock("@/components/AddPatientContent", () => ({
+  AddPatientContent: () => <p>add patient content</p>,
 }));
 vi.mock("@/components/InpatientsContent", () => ({
   InpatientsContent: () => <p>in-patients content</p>,
@@ -55,6 +61,15 @@ describe("InpatientsPage", () => {
 
     expect(screen.getByText("in-patients content")).toBeVisible();
     expect(inpatientsMetadata.title).toBe("In-patients");
+  });
+});
+
+describe("AddPatientPage", () => {
+  it("renders the add patient content", () => {
+    render(<AddPatientPage />);
+
+    expect(screen.getByText("add patient content")).toBeVisible();
+    expect(addPatientMetadata.title).toBe("Add new Patient");
   });
 });
 

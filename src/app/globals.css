@@ -21,9 +21,26 @@
   --color-steel-dark: #295785;
   --color-teal-dark: #1c6673;
   --color-slate-dark: #455469;
+
+  --color-danger: #9c3b3b;
+  --color-danger-dark: #7f2f2f;
+  --color-danger-line: #d9b8b8;
+  --color-tint-danger: #fbf1f1;
+  --color-field-line: #8494a8;
 }
 
 body {
   background: var(--color-surface);
   color: var(--color-ink);
+}
+
+/* The browser's own calendar button covers the whole date field, so a click
+   anywhere opens the calendar. The visible icon is drawn by the component. */
+.calendar-date-input::-webkit-calendar-picker-indicator {
+  position: absolute;
+  inset: 0;
+  width: auto;
+  height: auto;
+  cursor: pointer;
+  opacity: 0;
 }

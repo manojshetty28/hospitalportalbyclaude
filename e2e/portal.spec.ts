@@ -38,8 +38,10 @@ test.describe("Navigation", () => {
     await expect(rows.nth(1)).toContainText("Ravi Kumar");
     await expect(rows.nth(1)).toContainText("PC-1001");
     await expect(rows.nth(1)).toContainText("16 Nov 2026");
-    await expect(rows.nth(1)).toContainText("42,500.00");
+    await expect(rows.nth(1)).toContainText("4,250.00");
     await expect(rows.nth(1)).toContainText("Pneumonia");
+    await expect(rows.nth(5)).toContainText("John Mathew");
+    await expect(rows.nth(5)).toContainText("Pneumonia&Typhoid");
     await expect(rows.nth(6)).toContainText("Lakshmi Iyer");
 
     await page.getByRole("link", { name: "Back to Home" }).click();
@@ -84,12 +86,14 @@ test.describe("APIs", () => {
     const { data } = await response.json();
     expect(data).toHaveLength(6);
     expect(data[0]).toEqual({
+      inpatientId: expect.any(Number),
       patientName: "Ravi Kumar",
       cardNumber: "PC-1001",
       admissionDate: "2026-11-16",
-      currentBillAmount: "42500.00",
-      diseaseName: "Pneumonia",
+      currentBillAmount: "4250.00",
+      diseaseNames: ["Pneumonia"],
     });
+    expect(data[4].diseaseNames).toEqual(["Pneumonia", "Typhoid"]);
     expect(data.map((row: { cardNumber: string }) => row.cardNumber)).toEqual([
       "PC-1001",
       "PC-1002",
@@ -100,8 +104,21 @@ test.describe("APIs", () => {
     ]);
   });
 
-  test("the APIs are read-only", async ({ request }) => {
+  test("GET /api/diseases returns the four diseases sorted by name", async ({
+    request,
+  }) => {
+    const response = await request.get("/api/diseases");
+
+    expect(response.status()).toBe(200);
+    const { data } = await response.json();
+    expect(
+      data.map((disease: { diseaseName: string }) => disease.diseaseName),
+    ).toEqual(["Appendicitis", "Dengue fever", "Pneumonia", "Typhoid"]);
+  });
+
+  test("methods that are not offered return 405", async ({ request }) => {
     expect((await request.post("/api/hospital")).status()).toBe(405);
     expect((await request.delete("/api/inpatients")).status()).toBe(405);
+    expect((await request.post("/api/diseases")).status()).toBe(405);
   });
 });

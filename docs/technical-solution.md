@@ -250,7 +250,7 @@ flowchart LR
 | Function | What it does |
 |---|---|
 | `getDiseases` | Lists diseases sorted by name |
-| `validateNewInpatient` | Checks every P3 rule on the server and returns a message per invalid field |
+| `validateNewInpatient` (in `src/lib/`) | One function for every P3 rule, used by the form in the browser and again by `addInpatient` on the server; returns a message per invalid field |
 | `addInpatient` | One transaction: insert the patient (the database generates the card number), insert the link rows, add 1 to `inpatient_count` |
 | `deleteInpatient` | One transaction: delete the patient (link rows go by cascade), subtract 1 from `inpatient_count`; reports "not found" if no row was deleted |
 | `getInpatients` | Now also returns `inpatientId` and the list of disease names |
@@ -258,7 +258,8 @@ flowchart LR
 **Frontend**
 
 - `AddPatientForm`, `DiseaseMultiSelect`, `DeleteInpatientButton` and `ConfirmDialog` are Client Components, because they hold form and popup state. Pages stay Server Components.
-- The form and the delete popup call Server Actions, which call the same service functions as the APIs. After a save the action redirects to `/patients`; after a delete the table is re-read.
+- The form and the delete popup call Server Actions, which call the same service functions as the APIs. Each action revalidates `/` and `/patients`. After a save the form navigates to `/patients`; after a delete the table is re-read.
+- The disease list opens as an overlay, so opening or closing it never moves the Save button.
 - The date field is a native `<input type="date">` with `max` set to today; typed characters are ignored and Enter or Space opens the calendar, so it stays usable by keyboard.
 - The popup is a native `<dialog>` opened with `showModal()`, which gives focus trapping and Escape-to-close.
 - Every control has a label; each error message is linked to its field with `aria-describedby`.
