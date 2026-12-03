@@ -9,7 +9,9 @@ import { sampleHospital, sampleInpatients } from "@/test-data";
 const query = vi.hoisted(() => ({
   select: vi.fn(),
   from: vi.fn(),
+  leftJoin: vi.fn(),
   where: vi.fn(),
+  groupBy: vi.fn(),
   orderBy: vi.fn(),
   limit: vi.fn(),
 }));
@@ -21,7 +23,9 @@ describe("hospital service", () => {
     vi.resetAllMocks();
     query.select.mockReturnValue(query);
     query.from.mockReturnValue(query);
+    query.leftJoin.mockReturnValue(query);
     query.where.mockReturnValue(query);
+    query.groupBy.mockReturnValue(query);
     query.orderBy.mockReturnValue(query);
   });
 
@@ -42,12 +46,14 @@ describe("hospital service", () => {
   });
 
   describe("getInpatients", () => {
-    it("returns the hospital's in-patients", async () => {
+    it("returns the hospital's in-patients with their diseases", async () => {
       query.orderBy.mockResolvedValue(sampleInpatients);
 
       await expect(getInpatients(1)).resolves.toEqual(sampleInpatients);
       expect(query.from).toHaveBeenCalledWith(inpatientsInfoTbl);
+      expect(query.leftJoin).toHaveBeenCalledTimes(2);
       expect(query.where).toHaveBeenCalledTimes(1);
+      expect(query.groupBy).toHaveBeenCalledWith(inpatientsInfoTbl.inpatientId);
       expect(query.orderBy).toHaveBeenCalledTimes(1);
     });
   });

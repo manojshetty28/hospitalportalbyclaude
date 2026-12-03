@@ -1,5 +1,5 @@
 import { render, screen, within } from "@testing-library/react";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { HospitalCard } from "@/components/HospitalCard";
 import { HospitalLogo } from "@/components/HospitalLogo";
 import { Icon } from "@/components/Icon";
@@ -9,6 +9,10 @@ import { PageSkeleton } from "@/components/PageSkeleton";
 import { StatusMessage } from "@/components/StatusMessage";
 import { TopBar } from "@/components/TopBar";
 import { sampleHospital, sampleInpatients } from "@/test-data";
+
+vi.mock("@/server/actions/inpatient-actions", () => ({
+  deleteInpatientAction: vi.fn(),
+}));
 
 describe("HospitalLogo", () => {
   it("is an image with an accessible name at the given size", () => {
@@ -133,7 +137,8 @@ describe("InpatientsTable", () => {
       "Patient card number",
       "Admission date",
       "Current bill amount",
-      "Disease name",
+      "Diseases",
+      "Action",
     ]);
 
     const rows = screen.getAllByRole("row").slice(1);
@@ -142,9 +147,20 @@ describe("InpatientsTable", () => {
     expect(within(rows[0]).getByText("RK")).toBeInTheDocument();
     expect(within(rows[0]).getByText("PC-1001")).toBeVisible();
     expect(within(rows[0]).getByText("16 Nov 2026")).toBeVisible();
-    expect(within(rows[0]).getByText("42,500.00")).toBeVisible();
+    expect(within(rows[0]).getByText("4,250.00")).toBeVisible();
     expect(within(rows[0]).getByText("Pneumonia")).toBeVisible();
-    expect(within(rows[1]).getByText("1,24,300.00")).toBeVisible();
+    expect(within(rows[0]).queryByText("&")).not.toBeInTheDocument();
+    expect(
+      within(rows[0]).getByRole("button", { name: "Delete Ravi Kumar" }),
+    ).toBeVisible();
+    expect(within(rows[1]).getByText("9,430.00")).toBeVisible();
+  });
+
+  it("joins two diseases with an ampersand", () => {
+    render(<InpatientsTable inpatients={sampleInpatients} />);
+
+    const diseaseCell = screen.getAllByRole("row")[2].children[4];
+    expect(diseaseCell).toHaveTextContent("Pneumonia&Typhoid");
   });
 
   it("shows a message when there are no in-patients", () => {

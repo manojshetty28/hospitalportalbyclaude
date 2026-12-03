@@ -1,3 +1,5 @@
+import { Fragment } from "react";
+import { DeleteInpatientButton } from "@/components/DeleteInpatientButton";
 import { formatAmount, formatDate, getInitials } from "@/lib/format";
 import { NO_INPATIENTS_MESSAGE } from "@/lib/messages";
 import type { Inpatient } from "@/server/services/hospital-service";
@@ -20,7 +22,7 @@ export function InpatientsTable({ inpatients }: InpatientsTableProps) {
 
   return (
     <div className="overflow-x-auto rounded-[14px] border border-line bg-white shadow-sm">
-      <table className="w-full min-w-[820px] border-collapse text-[15px]">
+      <table className="w-full min-w-[960px] border-collapse text-[15px]">
         <thead className="bg-tint-steel">
           <tr>
             <th scope="col" className={HEADER_CELL}>
@@ -36,7 +38,10 @@ export function InpatientsTable({ inpatients }: InpatientsTableProps) {
               Current bill amount
             </th>
             <th scope="col" className={HEADER_CELL}>
-              Disease name
+              Diseases
+            </th>
+            <th scope="col" className={HEADER_CELL}>
+              Action
             </th>
           </tr>
         </thead>
@@ -66,9 +71,27 @@ export function InpatientsTable({ inpatients }: InpatientsTableProps) {
                 {formatAmount(inpatient.currentBillAmount)}
               </td>
               <td className="px-6 py-3.5">
-                <span className="inline-block rounded-full bg-tint-teal px-3 py-1.5 text-[13px] font-semibold text-teal-dark">
-                  {inpatient.diseaseName}
+                <span className="flex flex-wrap items-center gap-1.5">
+                  {inpatient.diseaseNames.map((diseaseName, index) => (
+                    <Fragment key={diseaseName}>
+                      {index > 0 && (
+                        <span className="text-[13px] font-semibold text-muted">
+                          &amp;
+                        </span>
+                      )}
+                      <span className="inline-block rounded-full bg-tint-teal px-3 py-1.5 text-[13px] font-semibold text-teal-dark">
+                        {diseaseName}
+                      </span>
+                    </Fragment>
+                  ))}
                 </span>
+              </td>
+              <td className="px-6 py-3.5">
+                <DeleteInpatientButton
+                  inpatientId={inpatient.inpatientId}
+                  patientName={inpatient.patientName}
+                  cardNumber={inpatient.cardNumber}
+                />
               </td>
             </tr>
           ))}

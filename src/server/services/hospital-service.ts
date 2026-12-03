@@ -1,7 +1,12 @@
 import "server-only";
-import { asc, desc, eq } from "drizzle-orm";
+import { asc, desc, eq, sql } from "drizzle-orm";
 import { getDb } from "@/server/db/client";
-import { hospitalInfoTbl, inpatientsInfoTbl } from "@/server/db/schema";
+import {
+  diseasesInfoTbl,
+  hospitalInfoTbl,
+  inpatientDiseasesInfoTbl,
+  inpatientsInfoTbl,
+} from "@/server/db/schema";
 
 export type HospitalInfo = {
   hospitalId: number;
@@ -18,7 +23,8 @@ export type Inpatient = {
   cardNumber: string;
   admissionDate: string;
   currentBillAmount: string;
-  diseaseName: string;
+  /** Sorted by name. */
+  diseaseNames: string[];
 };
 
 /** Returns the hospital record, or `null` if none exists. */
@@ -39,7 +45,7 @@ export async function getHospitalInfo(): Promise<HospitalInfo | null> {
   return rows[0] ?? null;
 }
 
-/** Returns the hospital's in-patients, newest admission first. */
+/** Returns the hospital's in-patients with their diseases, newest admission first. */
 export async function getInpatients(hospitalId: number): Promise<Inpatient[]> {
   return getDb()
     .select({
@@ -48,10 +54,21 @@ export async function getInpatients(hospitalId: number): Promise<Inpatient[]> {
       cardNumber: inpatientsInfoTbl.cardNumber,
       admissionDate: inpatientsInfoTbl.admissionDate,
       currentBillAmount: inpatientsInfoTbl.currentBillAmount,
-      diseaseName: inpatientsInfoTbl.diseaseName,
+      diseaseNames: sql<
+        string[]
+      >`coalesce(array_agg(${diseasesInfoTbl.diseaseName} order by ${diseasesInfoTbl.diseaseName}) filter (where ${diseasesInfoTbl.diseaseId} is not null), '{}'::text[])`,
     })
     .from(inpatientsInfoTbl)
+    .leftJoin(
+      inpatientDiseasesInfoTbl,
+      eq(inpatientDiseasesInfoTbl.inpatientId, inpatientsInfoTbl.inpatientId),
+    )
+    .leftJoin(
+      diseasesInfoTbl,
+      eq(diseasesInfoTbl.diseaseId, inpatientDiseasesInfoTbl.diseaseId),
+    )
     .where(eq(inpatientsInfoTbl.hospitalId, hospitalId))
+    .groupBy(inpatientsInfoTbl.inpatientId)
     .orderBy(
       desc(inpatientsInfoTbl.admissionDate),
       asc(inpatientsInfoTbl.inpatientId),

@@ -16,6 +16,7 @@
 - Every piece of work starts with a GitHub issue, then a new branch named after it:
   - `feature/<github_issue_id>/<short_description_of_github_issue>` for new features, specs and docs (for example `feature/12/patient-registration`)
   - `bugfix/<short-name>` for bug fixes
+  - The short description comes from the GitHub issue's title and description (for example `feature/11/add-and-delete-patient`). This pattern is used for every feature raised as a GitHub issue (owner rule, 2026-11-30).
 - Every commit made for a GitHub issue (code, tests or docs) starts its summary line with `Issue #<github_issue_id>:`, for example `Issue #7: Add Num of Beds tile` (owner rule, 2026-11-19).
 - Push the branch and open a pull request against `main`.
 - Never merge a PR. The repo owner reviews and merges every PR themselves.
@@ -25,6 +26,14 @@
 - Do not start implementation work until the repo owner explicitly approves it.
 - Until then, only spec writing, docs and planning are in scope.
 - Approved so far (2026-11-18): the app code (frontend, backend APIs) and the SQL scripts. Not approved: anything in Vercel or Supabase.
+
+## Review order for every issue (standing rule from the repo owner, 2026-11-30)
+
+1. Claude reads the issue and asks the owner its queries.
+2. The owner reviews, in this order: specs, rules, business logic, database design, code plan.
+3. Claude shows its plan of actions.
+4. Only after the owner approves the plan does Claude start coding and Git work.
+5. For UI work, the Figma design is approved by the owner before the page is built.
 
 ## Keeping this file current (standing rule from the repo owner, 2026-11-18)
 
@@ -50,6 +59,7 @@
 ## UI designs (standing rule from the repo owner, 2026-11-18)
 
 - UI page designs are made in Figma, and a copy is always kept in this repo under `docs/design/`.
+- Every page, new or changed, is designed in Figma first and approved by the owner before it is built (owner rule, 2026-11-30).
 - Figma files cannot be stored in Git directly, so the repo copy is a PNG export per page plus a link to the Figma file. Re-export whenever the design changes.
 
 ## Naming conventions (standing rule from the repo owner, 2026-11-18)
@@ -109,4 +119,6 @@ Follow current rules and best practices for the SQL database, UI screen design, 
 - Read the framework docs bundled with the installed version (`node_modules/next/dist/docs/`) before writing code; APIs change between major versions.
 - A schema change is a new numbered script in `db/` (never an edit to an already-run script), and the same PR adds it to the CI database step and the README run command.
 - Add a new column as nullable, backfill it, then set `NOT NULL` and its check constraint, so the script also works on a table that already has rows.
+- Check a new validation limit or lookup list against the existing rows before proposing it (2026-11-30: a 9999.99 bill limit and a 4-disease list both conflicted with the six seeded patients).
+- A value with many choices per row (for example a patient's diseases) needs a link table, not a single foreign key column.
 - The SonarQube Cloud scan needs `SONAR_TOKEN`, which is not available in the local environment; it runs in CI on the PR, so report its result from there.
